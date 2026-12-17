@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -11,11 +12,22 @@ namespace WebQLNhanVien
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+           
         }
 
         protected void btnThemNV_Click(object sender, EventArgs e)
         {
+            DataView dw = (DataView)dsKT.Select(DataSourceSelectArguments.Empty);
+            if(dw.Count > 0)
+            {
+                ClientScript.RegisterStartupScript(
+                   this.GetType(),
+                   "TrungNhanVien",
+                   "Swal.fire({ icon: 'error', title: 'Thất bại', text: 'Mã nhân viên đã tồn tại!' });",
+                   true
+               );
+                return;
+            }
             dsNhanVien.InsertParameters["MaNV"].DefaultValue = txtMaNV.Text;
             dsNhanVien.InsertParameters["HoTen"].DefaultValue = txtHoTen.Text;
             dsNhanVien.InsertParameters["NgaySinh"].DefaultValue = txtNgaysinh.Text;
@@ -24,15 +36,27 @@ namespace WebQLNhanVien
             dsNhanVien.InsertParameters["DienThoai"].DefaultValue = txtSdt.Text;
             dsNhanVien.InsertParameters["Email"].DefaultValue = txtEmail.Text;
             dsNhanVien.InsertParameters["MaPhong"].DefaultValue = ddlphongBan.SelectedValue;
-            dsNhanVien.Insert();
+           
             GridView1.DataBind();
 
-            ClientScript.RegisterStartupScript(
+            if (dsNhanVien.Insert()>0){
+ClientScript.RegisterStartupScript(
                 this.GetType(),
                 "ThemThanhCong",
                 "Swal.fire({ icon: 'success', title: 'Thành công', text: 'Đã thêm nhân viên mới!' });",
                 true
             );
+            }
+            else
+            {
+                ClientScript.RegisterStartupScript(
+                this.GetType(),
+                "ThemThatBai",
+                "Swal.fire({ icon: 'error', title: 'Thất bại', text: 'Thêm nhân viên thất bại!' });",
+                true
+            );
+            }
+            
         }
 
         protected void btnReset_Click(object sender, EventArgs e)
@@ -42,11 +66,14 @@ namespace WebQLNhanVien
             txtDiachi.Text = "";
             txtEmail.Text = "";
             txtSdt.Text = "";
-            RadGT.SelectedIndex = -1;
+            RadGT.SelectedIndex = 0;
+            ddlphongBan.SelectedIndex = 0;
             txtTim.Text = "";
             GridView1.DataBind();
             return;
 
         }
+
+        
     }
 }

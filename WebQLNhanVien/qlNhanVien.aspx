@@ -143,7 +143,15 @@
                 <asp:BoundField DataField="DiaChi" HeaderText="Địa Chỉ" SortExpression="DiaChi" />
                 <asp:BoundField DataField="DienThoai" HeaderText="Điện Thoại" SortExpression="DienThoai" />
                 <asp:BoundField DataField="Email" HeaderText="Email" SortExpression="Email" />
-                <asp:BoundField DataField="MaPhong" HeaderText="Mã Phòng" SortExpression="MaPhong" />
+                <asp:TemplateField HeaderText="Mã Phòng">
+                    <EditItemTemplate>
+                        <asp:DropDownList ID="DropDownList1" runat="server" DataSourceID="dsPhongBan" DataTextField="TenPhong" DataValueField="MaPhong" SelectedValue='<%# Bind("MaPhong") %>'>
+                        </asp:DropDownList>
+                    </EditItemTemplate>
+                    <ItemTemplate>
+                        <asp:Label ID="Label1" runat="server" Text='<%# Eval("MaPhong") %>'></asp:Label>
+                    </ItemTemplate>
+                </asp:TemplateField>
                 <asp:TemplateField HeaderText="Thao Tác">
     <EditItemTemplate>
         <asp:Button ID="btnGhi" runat="server" CommandName="Update" Text="Ghi" style="color: #FFFFFF; background-color: #009933" />
@@ -209,6 +217,11 @@
                 <asp:Parameter Name="TenPhong" Type="String" />
                 <asp:Parameter Name="MaPhong" Type="String" />
             </UpdateParameters>
+        </asp:SqlDataSource>
+        <asp:SqlDataSource ID="dsKT" runat="server" ConnectionString="<%$ ConnectionStrings:QLNhanVienConnectionString %>" SelectCommand="SELECT * FROM [NhanVien] WHERE ([MaNV] = @MaNV)">
+            <SelectParameters>
+                <asp:ControlParameter ControlID="txtMaNV" Name="MaNV" PropertyName="Text" Type="String" />
+            </SelectParameters>
         </asp:SqlDataSource>
         <br />
     </form>
